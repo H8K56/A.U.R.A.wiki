@@ -1,0 +1,20 @@
+
+Concept. The operator types intent. A language model running locally on the ground station under Ollama — so there is
+no dependence on a cloud link a disaster has severed — decodes it into one structured command via schema-
+constrained decoding, and so cannot emit a verb or value outside the allowed set. Every command then passes a
+deterministic validator that re-checks it against AURA’s existing envelope (altitude 15–80 m, the 250 m geofence, active
+dead-zone/weather no-fly, OPERATIONS-phase-only) and asks the operator to confirm anything ambiguous or
+destructive. The model proposes; the validator authorises. If the model is slow, unavailable, or low-confidence, no
+command is applied and the swarm continues on RL/HHO untouched — the interface failing is a non-event.
+Two effect channels. Validated commands take one of two paths, and the second is what fits AURA specifically rather
+than a generic drone. Channel A (discrete / parametric) — altitude, formation radius, hold/resume, return-to-base,
+planner toggle, and per-drone or per-role targeting — flows as ROS 2 parameters and service calls into the strategic
+node: the safe, deterministic path. Channel B (spatial intent) — “focus on the collapsed school to the east” — becomes
+elevated weights on the importance-weighted coverage grid, the operator-priority-zone mechanism the paper already
+exposes; because the reward gradient follows those cell weights, the RL swarm redirects with no retraining and without
+the LLM touching the control loop. A read-only status channel lets the same node report back (“all five connected,
+coverage 82%, drone 3 battery low”) from the monitoring topics.
+First-cut scope. Start with Channel A plus status read-back — a new nl_command_node, the command schema, the
+validator, and a small altitude-override hook in the strategic node — then add Channel B once the priority-zone
+weighting is published as a topic. Local model, temperature 0, every command logged as raw text → parsed command →
+action taken.
